@@ -51,7 +51,18 @@
         radial-gradient(1px 1px at 81% 11%, #fff 98%, transparent),
         radial-gradient(2px 2px at 92% 43%, #f3dfb2 98%, transparent),
         radial-gradient(1px 1px at 12% 87%, #fff 98%, transparent),
-        radial-gradient(1px 1px at 76% 91%, #fff 98%, transparent);
+        radial-gradient(1px 1px at 76% 91%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 4% 48%, #fff 98%, transparent),
+        radial-gradient(2px 2px at 24% 61%, #f3dfb2 98%, transparent),
+        radial-gradient(1px 1px at 34% 43%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 47% 91%, #fff 98%, transparent),
+        radial-gradient(2px 2px at 63% 82%, #f3dfb2 98%, transparent),
+        radial-gradient(1px 1px at 72% 38%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 88% 73%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 96% 17%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 15% 5%, #fff 98%, transparent),
+        radial-gradient(2px 2px at 53% 52%, #f3dfb2 98%, transparent),
+        radial-gradient(1px 1px at 91% 94%, #fff 98%, transparent);
       animation: star-glimmer 5s ease-in-out infinite alternate;
     }
     .star {
@@ -64,6 +75,11 @@
     .star.s2 { right: 12%; top: 31%; font-size: 12px; animation-delay: 1s; }
     .star.s3 { left: 22%; bottom: 17%; font-size: 11px; animation-delay: 1.8s; }
     .star.s4 { right: 20%; bottom: 13%; font-size: 16px; animation-delay: .5s; }
+    .star.s5 { left: 36%; top: 17%; font-size: 10px; animation-delay: 1.3s; }
+    .star.s6 { right: 35%; top: 72%; font-size: 13px; animation-delay: 2.1s; }
+    .star.s7 { left: 7%; top: 68%; font-size: 9px; animation-delay: .8s; }
+    .star.s8 { right: 7%; top: 8%; font-size: 11px; animation-delay: 1.7s; }
+    .star.s9 { left: 48%; bottom: 7%; font-size: 10px; animation-delay: 2.5s; }
     .side-firework {
       position: absolute;
       width: 118px;
@@ -88,10 +104,10 @@
       border-radius: 50%;
       opacity: .8;
     }
-    .side-firework.left { --burst-colour: #e8c982; left: -35px; top: 16%; animation-delay: 2.6s; }
-    .side-firework.right { --burst-colour: #a9c9ed; right: -38px; top: 25%; width: 105px; animation-delay: 3.2s; }
-    .side-firework.low-left { --burst-colour: #dcaec5; left: -42px; bottom: 10%; width: 92px; animation-delay: 4s; }
-    .side-firework.low-right { --burst-colour: #b9d8c2; right: -38px; bottom: 8%; width: 88px; animation-delay: 4.7s; }
+    .side-firework.left { --burst-colour: #e8c982; left: 4.5%; top: 17%; width: 132px; animation-delay: 2.6s; }
+    .side-firework.right { --burst-colour: #a9c9ed; right: 5%; top: 23%; width: 126px; animation-delay: 3.2s; }
+    .side-firework.low-left { --burst-colour: #dcaec5; left: 7%; bottom: 12%; width: 112px; animation-delay: 4s; }
+    .side-firework.low-right { --burst-colour: #b9d8c2; right: 7%; bottom: 10%; width: 108px; animation-delay: 4.7s; }
     @keyframes side-bloom {
       0%, 100% { opacity: .08; transform: scale(.58) rotate(-12deg); }
       35% { opacity: .72; transform: scale(1) rotate(8deg); }
@@ -334,6 +350,11 @@
     <span class="star s2">✧</span>
     <span class="star s3">✦</span>
     <span class="star s4">✧</span>
+    <span class="star s5">✦</span>
+    <span class="star s6">✧</span>
+    <span class="star s7">✦</span>
+    <span class="star s8">✧</span>
+    <span class="star s9">✦</span>
     <div class="side-firework left"></div>
     <div class="side-firework right"></div>
     <div class="side-firework low-left"></div>
