@@ -60,6 +60,65 @@
     .star.s2 { right: 12%; top: 31%; font-size: 12px; animation-delay: 1s; }
     .star.s3 { left: 22%; bottom: 17%; font-size: 11px; animation-delay: 1.8s; }
     .star.s4 { right: 20%; bottom: 13%; font-size: 16px; animation-delay: .5s; }
+
+    /* Extra vuurwerkbloemen blijven zichtbaar aan de zijkanten. */
+    .side-firework {
+      position: absolute;
+      width: 118px;
+      aspect-ratio: 1;
+      opacity: 0;
+      background: repeating-conic-gradient(
+        from 0deg,
+        transparent 0deg 7deg,
+        var(--burst-colour) 7.5deg 8.5deg,
+        transparent 9deg 15deg
+      );
+      -webkit-mask: radial-gradient(circle, transparent 0 7%, #000 11% 46%, transparent 52%);
+      mask: radial-gradient(circle, transparent 0 7%, #000 11% 46%, transparent 52%);
+      filter: drop-shadow(0 0 5px var(--burst-colour)) drop-shadow(0 0 13px var(--burst-colour));
+      animation: side-bloom 5.4s ease-in-out infinite;
+    }
+    .side-firework::after {
+      content: "";
+      position: absolute;
+      inset: 20%;
+      border: 1px dotted var(--burst-colour);
+      border-radius: 50%;
+      opacity: .8;
+    }
+    .side-firework.left {
+      --burst-colour: #e8c982;
+      left: -35px;
+      top: 16%;
+      animation-delay: 2.6s;
+    }
+    .side-firework.right {
+      --burst-colour: #a9c9ed;
+      right: -38px;
+      top: 25%;
+      width: 105px;
+      animation-delay: 3.2s;
+    }
+    .side-firework.low-left {
+      --burst-colour: #dcaec5;
+      left: -42px;
+      bottom: 10%;
+      width: 92px;
+      animation-delay: 4s;
+    }
+    .side-firework.low-right {
+      --burst-colour: #b9d8c2;
+      right: -38px;
+      bottom: 8%;
+      width: 88px;
+      animation-delay: 4.7s;
+    }
+    @keyframes side-bloom {
+      0%, 100% { opacity: .08; transform: scale(.58) rotate(-12deg); }
+      35% { opacity: .72; transform: scale(1) rotate(8deg); }
+      65% { opacity: .38; transform: scale(.9) rotate(3deg); }
+    }
+
     @keyframes star-glimmer { from { opacity: .42; } to { opacity: .9; } }
     @keyframes twinkle { from { opacity: .25; transform: scale(.7) rotate(0); } to { opacity: 1; transform: scale(1.2) rotate(35deg); } }
 
@@ -173,6 +232,7 @@
 
     main {
       position: relative;
+      isolation: isolate;
       z-index: 4;
       width: min(100%, 530px);
       padding: clamp(35px, 8vw, 55px) clamp(23px, 6vw, 46px);
@@ -184,11 +244,23 @@
     .frame {
       position: absolute;
       inset: 0;
-      border: 1px solid rgba(232, 205, 143, .9);
+      border: 2px solid transparent;
       border-radius: 18px;
-      background: linear-gradient(145deg, rgba(33, 48, 69, .97), rgba(17, 29, 46, .98));
+      background:
+        linear-gradient(145deg, rgba(33, 48, 69, .98), rgba(17, 29, 46, .99)) padding-box,
+        conic-gradient(from var(--frame-angle, 0deg),
+          #9a7d4d, #f8e6b5, #9bb9d6, #fff4d5, #c99bb5, #f4d18c, #b9d8c2, #9a7d4d) border-box;
       box-shadow: 0 0 0 5px rgba(232, 205, 143, .08), 0 0 32px rgba(232, 205, 143, .23), 0 24px 70px rgba(0,0,0,.4);
+      animation: frame-colours 14s linear infinite;
       z-index: -1;
+    }
+    @property --frame-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+    @keyframes frame-colours {
+      to { --frame-angle: 360deg; }
     }
     .frame::before, .frame::after {
       content: "✦";
@@ -275,10 +347,17 @@
       .little-stars { margin-top: 15px; }
       .separator { margin-top: 19px; margin-bottom: 16px; }
     }
+    @media (max-width: 420px) {
+      .side-firework { transform-origin: center; }
+      .side-firework.left { left: -53px; }
+      .side-firework.right { right: -55px; }
+      .side-firework.low-left { left: -55px; }
+      .side-firework.low-right { right: -54px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       .rocket, .burst, .burst::after, .spark { display: none; }
       main { opacity: 1; transform: none; animation: none; }
-      .star, .stars { animation: none; }
+      .star, .stars, .side-firework, .frame { animation: none; }
     }
   </style>
 </head>
@@ -289,6 +368,10 @@
     <span class="star s2">✧</span>
     <span class="star s3">✦</span>
     <span class="star s4">✧</span>
+    <div class="side-firework left"></div>
+    <div class="side-firework right"></div>
+    <div class="side-firework low-left"></div>
+    <div class="side-firework low-right"></div>
   </div>
 
   <span class="rocket r1" aria-hidden="true"></span>
