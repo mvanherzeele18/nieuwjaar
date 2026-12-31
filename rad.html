@@ -80,6 +80,13 @@
     .star.s7 { left: 7%; top: 68%; font-size: 9px; animation-delay: .8s; }
     .star.s8 { right: 7%; top: 8%; font-size: 11px; animation-delay: 1.7s; }
     .star.s9 { left: 48%; bottom: 7%; font-size: 10px; animation-delay: 2.5s; }
+    #firework-layer {
+      position: fixed;
+      z-index: 2;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
     .firework-burst {
       position: absolute;
       width: var(--burst-size);
@@ -354,8 +361,8 @@
     <span class="star s7">✦</span>
     <span class="star s8">✧</span>
     <span class="star s9">✦</span>
-    <div id="firework-layer"></div>
   </div>
+  <div id="firework-layer" aria-hidden="true"></div>
 
   <main class="game-layout">
     <section class="wheel-panel" aria-label="Trekkingrad">
@@ -416,40 +423,72 @@
 
       const resultText = document.getElementById("resultText");
 
-      // Elke salvo krijgt nieuwe, vaste ontploffingsplaatsen.
-      // Binnen één salvo houden we voldoende afstand zodat vuurwerk nooit overlapt.
+      // Vuurwerk verschijnt één voor één op vrije plekken rond de rad- en dorpskaders.
       const fireworkLayer = document.getElementById("firework-layer");
       const fireworkColours = ["#e8c982", "#a9c9ed", "#dcaec5", "#b9d8c2", "#f4e5c1"];
-      function launchFireworkSalvo() {
-        const count = 2 + Math.floor(Math.random() * 4); // 2 tot 5 tegelijk
-        const positions = [];
+      const activeBursts = [];
+
+      function findFreeFireworkSpot(size) {
+        const wheel = document.querySelector(".wheel-wrap").getBoundingClientRect();
+        const village = document.querySelector(".map-panel").getBoundingClientRect();
         const width = window.innerWidth;
         const height = window.innerHeight;
-        let attempts = 0;
+        const radius = size * .68 + 12;
 
-        while (positions.length < count && attempts < 120) {
-          attempts++;
-          const x = 7 + Math.random() * 86;
-          const y = 9 + Math.random() * 82;
-          const px = width * x / 100;
-          const py = height * y / 100;
-          const safe = positions.every(point => Math.hypot(px - point.x, py - point.y) >= 175);
-          if (safe) positions.push({ x: px, y: py, left: x, top: y });
+        for (let attempt = 0; attempt < 180; attempt++) {
+          const x = radius + Math.random() * Math.max(1, width - radius * 2);
+          const y = radius + Math.random() * Math.max(1, height - radius * 2);
+          const clearOf = rect =>
+            x + radius < rect.left || x - radius > rect.right ||
+            y + radius < rect.top || y - radius > rect.bottom;
+          if (!clearOf(wheel) || !clearOf(village)) continue;
+
+          const overlapsFirework = activeBursts.some(point =>
+            Math.hypot(x - point.x, y - point.y) < radius + point.radius + 22
+          );
+          if (!overlapsFirework) return { x, y, radius };
         }
+        return null;
+      }
 
-        positions.forEach((point, index) => {
+      function launchOneFirework() {
+        const size = 58 + Math.random() * 38;
+        const point = findFreeFireworkSpot(size);
+        if (point) {
           const burst = document.createElement("span");
           burst.className = "firework-burst";
-          burst.style.setProperty("--burst-x", point.left + "%");
-          burst.style.setProperty("--burst-y", point.top + "%");
-          burst.style.setProperty("--burst-size", (92 + Math.random() * 54) + "px");
+          burst.style.setProperty("--burst-x", point.x + "px");
+          burst.style.setProperty("--burst-y", point.y + "px");
+          burst.style.setProperty("--burst-size", size + "px");
           burst.style.setProperty("--burst-colour", fireworkColours[Math.floor(Math.random() * fireworkColours.length)]);
           burst.style.setProperty("--burst-turn", (Math.random() * 50 - 25) + "deg");
           fireworkLayer.appendChild(burst);
-          window.setTimeout(() => burst.remove(), 2050);
-        });
+          activeBursts.push(point);
+          window.setTimeout(() => {
+            burst.remove();
+            const index = activeBursts.indexOf(point);
+            if (index !== -1) activeBursts.splice(index, 1);
+          }, 2050);
+        }
+      }
 
-        window.setTimeout(launchFireworkSalvo, 2600 + Math.random() * 2600);
+      function launchFireworkSalvo() {
+        const count = 2 + Math.floor(Math.random() * 4);
+        let launched = 0;
+        function launchNext() {
+          launchOneFirework();
+          launched++;
+          if (launched < count) {
+            window.setTimeout(launchNext, 500 + Math.random() * 950);
+          } else {
+            window.setTimeout(launchFireworkSalvo, 1800 + Math.random() * 2800);
+          }
+        }
+        launchNext();
+      }
+
+      window.setTimeout(launchFireworkSalvo, 700);
+      window.setTimeout(launchFireworkSalvo, 2600 + Math.random() * 2600);
       }
 
       window.setTimeout(launchFireworkSalvo, 700);
