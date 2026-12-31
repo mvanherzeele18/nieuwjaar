@@ -16,23 +16,21 @@
     body {
       min-height: 100svh;
       margin: 0;
-      padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      height: 100svh;
+      overflow: hidden;
+      padding: max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
+      gap: 8px;
       background:
         radial-gradient(ellipse at 50% 30%, rgba(73, 91, 119, .34), transparent 55%),
         linear-gradient(155deg, #1b2a40, #101b2c 72%, #0b1421);
       color: var(--cream);
       font-family: Georgia, "Times New Roman", serif;
     }
-    .topbar {
-      width: min(100%, 720px);
-      display: flex;
-      justify-content: flex-start;
-      align-items: center;
-      margin: 2px 0 16px;
-    }
+    .topbar, .actions, .subtitle { display: none; }
     button {
       border: 1px solid rgba(232, 205, 145, .65);
       border-radius: 999px;
@@ -61,16 +59,22 @@
     }
     .wheel-wrap {
       position: relative;
-      width: min( min(88vw, 570px), calc(100svh - 260px));
-      min-width: 260px;
+      width: min(94vw, 94svh, 620px);
+      width: min(94vw, calc(100svh - 105px), 620px);
+      min-width: 0;
+      flex: 0 1 auto;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       aspect-ratio: 1;
-      margin: 4px auto 20px;
+      margin: 0 auto;
       filter: drop-shadow(0 15px 28px rgba(0,0,0,.35));
     }
     canvas {
       display: block;
       width: 100%;
       height: 100%;
+      cursor: pointer;
       border-radius: 50%;
       transform: rotate(0deg);
       transition: transform 5.2s cubic-bezier(.12,.72,.08,1);
@@ -103,8 +107,10 @@
       pointer-events: none;
     }
     .result {
-      min-height: 76px;
+      min-height: 30px;
       text-align: center;
+      margin: 0;
+      padding: 0 4px;
       display: grid;
       justify-items: center;
       gap: 7px;
@@ -143,11 +149,7 @@
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <button id="reset" type="button">↻ Alle nummers opnieuw</button>
-  </div>
 
-  <h1>Het nieuwjaarsrad</h1>
 
   <div class="wheel-wrap">
     <div class="pointer" aria-hidden="true"></div>
@@ -159,19 +161,16 @@
     <div id="resultText">Klaar om te draaien?</div>
   </div>
 
-  <div class="actions">
-    <button id="spin" type="button">Draai het rad</button>
-  </div>
+
 
   <script>
     (() => {
       const total = 24;
       const canvas = document.getElementById("wheel");
       const ctx = canvas.getContext("2d");
-      const spinButton = document.getElementById("spin");
-      const resetButton = document.getElementById("reset");
+
       const resultText = document.getElementById("resultText");
-      const status = document.getElementById("status");
+
       const slice = Math.PI * 2 / total;
       const colours = [
         "#314967", "#a77d49", "#405b70", "#9c6e70",
@@ -236,13 +235,8 @@
       }
 
       function updateStatus() {
-        status.textContent = remaining.length + (remaining.length === 1 ? " nummer beschikbaar" : " nummers beschikbaar");
-        spinButton.disabled = spinning || remaining.length === 0;
         if (remaining.length === 0 && !spinning) {
           resultText.textContent = "Alle nummers zijn gedraaid!";
-          spinButton.textContent = "Alles is op";
-        } else {
-          spinButton.textContent = spinning ? "Aan het draaien…" : "Draai het rad";
         }
       }
 
@@ -268,16 +262,16 @@
         }, 5350);
       }
 
-      function reset() {
-        if (spinning) return;
-        remaining = Array.from({ length: total }, (_, i) => i + 1);
-        resultText.textContent = "Klaar om te draaien?";
-        drawWheel();
-        updateStatus();
-      }
-
-      spinButton.addEventListener("click", spin);
-      resetButton.addEventListener("click", reset);
+      canvas.addEventListener("click", spin);
+      canvas.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          spin();
+        }
+      });
+      canvas.tabIndex = 0;
+      canvas.setAttribute("role", "button");
+      canvas.setAttribute("aria-label", "Tik om het rad te draaien");
       drawWheel();
       updateStatus();
     })();
