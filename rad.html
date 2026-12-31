@@ -51,18 +51,7 @@
         radial-gradient(1px 1px at 81% 11%, #fff 98%, transparent),
         radial-gradient(2px 2px at 92% 43%, #f3dfb2 98%, transparent),
         radial-gradient(1px 1px at 12% 87%, #fff 98%, transparent),
-        radial-gradient(1px 1px at 76% 91%, #fff 98%, transparent),
-        radial-gradient(1px 1px at 4% 48%, #fff 98%, transparent),
-        radial-gradient(2px 2px at 24% 61%, #f3dfb2 98%, transparent),
-        radial-gradient(1px 1px at 34% 43%, #fff 98%, transparent),
-        radial-gradient(1px 1px at 47% 91%, #fff 98%, transparent),
-        radial-gradient(2px 2px at 63% 82%, #f3dfb2 98%, transparent),
-        radial-gradient(1px 1px at 72% 38%, #fff 98%, transparent),
-        radial-gradient(1px 1px at 88% 73%, #fff 98%, transparent),
-        radial-gradient(1px 1px at 96% 17%, #fff 98%, transparent),
-        radial-gradient(1px 1px at 15% 5%, #fff 98%, transparent),
-        radial-gradient(2px 2px at 53% 52%, #f3dfb2 98%, transparent),
-        radial-gradient(1px 1px at 91% 94%, #fff 98%, transparent);
+        radial-gradient(1px 1px at 76% 91%, #fff 98%, transparent);
       animation: star-glimmer 5s ease-in-out infinite alternate;
     }
     .star {
@@ -75,49 +64,38 @@
     .star.s2 { right: 12%; top: 31%; font-size: 12px; animation-delay: 1s; }
     .star.s3 { left: 22%; bottom: 17%; font-size: 11px; animation-delay: 1.8s; }
     .star.s4 { right: 20%; bottom: 13%; font-size: 16px; animation-delay: .5s; }
-    .star.s5 { left: 36%; top: 17%; font-size: 10px; animation-delay: 1.3s; }
-    .star.s6 { right: 35%; top: 72%; font-size: 13px; animation-delay: 2.1s; }
-    .star.s7 { left: 7%; top: 68%; font-size: 9px; animation-delay: .8s; }
-    .star.s8 { right: 7%; top: 8%; font-size: 11px; animation-delay: 1.7s; }
-    .star.s9 { left: 48%; bottom: 7%; font-size: 10px; animation-delay: 2.5s; }
-    #firework-layer {
-      position: fixed;
-      z-index: 2;
-      inset: 0;
-      overflow: hidden;
-      pointer-events: none;
-    }
-    .firework-burst {
+    .side-firework {
       position: absolute;
-      width: var(--burst-size);
-      height: var(--burst-size);
-      left: var(--burst-x);
-      top: var(--burst-y);
-      transform: translate(-50%, -50%) scale(.25) rotate(var(--burst-turn));
+      width: 118px;
+      aspect-ratio: 1;
       opacity: 0;
       background: repeating-conic-gradient(
         from 0deg,
-        transparent 0deg 6deg,
-        var(--burst-colour) 6.5deg 8deg,
-        transparent 8.5deg 15deg
+        transparent 0deg 7deg,
+        var(--burst-colour) 7.5deg 8.5deg,
+        transparent 9deg 15deg
       );
-      -webkit-mask: radial-gradient(circle, transparent 0 5%, #000 10% 47%, transparent 54%);
-      mask: radial-gradient(circle, transparent 0 5%, #000 10% 47%, transparent 54%);
-      filter: drop-shadow(0 0 5px var(--burst-colour)) drop-shadow(0 0 15px var(--burst-colour));
-      animation: firework-explode 1.9s ease-out forwards;
+      -webkit-mask: radial-gradient(circle, transparent 0 7%, #000 11% 46%, transparent 52%);
+      mask: radial-gradient(circle, transparent 0 7%, #000 11% 46%, transparent 52%);
+      filter: drop-shadow(0 0 5px var(--burst-colour)) drop-shadow(0 0 13px var(--burst-colour));
+      animation: side-bloom 5.4s ease-in-out infinite;
     }
-    .firework-burst::after {
+    .side-firework::after {
       content: "";
       position: absolute;
-      inset: 19%;
+      inset: 20%;
       border: 1px dotted var(--burst-colour);
       border-radius: 50%;
+      opacity: .8;
     }
-    @keyframes firework-explode {
-      0% { opacity: 0; transform: translate(-50%, -50%) scale(.18) rotate(var(--burst-turn)); }
-      22% { opacity: .9; }
-      58% { opacity: .72; transform: translate(-50%, -50%) scale(1) rotate(calc(var(--burst-turn) + 18deg)); }
-      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.22) rotate(calc(var(--burst-turn) + 35deg)); }
+    .side-firework.left { --burst-colour: #e8c982; left: -35px; top: 16%; animation-delay: 2.6s; }
+    .side-firework.right { --burst-colour: #a9c9ed; right: -38px; top: 25%; width: 105px; animation-delay: 3.2s; }
+    .side-firework.low-left { --burst-colour: #dcaec5; left: -42px; bottom: 10%; width: 92px; animation-delay: 4s; }
+    .side-firework.low-right { --burst-colour: #b9d8c2; right: -38px; bottom: 8%; width: 88px; animation-delay: 4.7s; }
+    @keyframes side-bloom {
+      0%, 100% { opacity: .08; transform: scale(.58) rotate(-12deg); }
+      35% { opacity: .72; transform: scale(1) rotate(8deg); }
+      65% { opacity: .38; transform: scale(.9) rotate(3deg); }
     }
     @keyframes star-glimmer { from { opacity: .42; } to { opacity: .9; } }
     @keyframes twinkle { from { opacity: .25; transform: scale(.7) rotate(0); } to { opacity: 1; transform: scale(1.2) rotate(35deg); } }
@@ -135,45 +113,21 @@
     }
     .wheel-panel { min-width: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; }
     .wheel-wrap, .result { position: relative; z-index: 1; }
-    .wheel-wrap { isolation: isolate; }
-    .wheel-wrap::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset: -10px;
-      border: 2px solid transparent;
-      border-radius: 50%;
-      background:
-        linear-gradient(#142033, #142033) padding-box,
-        conic-gradient(from var(--frame-angle, 0deg), #9a7d4d, #f8e6b5, #9bb9d6, #fff4d5, #c99bb5, #f4d18c, #b9d8c2, #9a7d4d) border-box;
-      box-shadow: 0 0 0 5px rgba(232,205,145,.07), 0 0 30px rgba(232,205,145,.2);
-      animation: frame-colours 14s linear infinite;
-      pointer-events: none;
-    }
     .map-panel {
-      --frame-angle: 0deg;
       min-width: 0;
       width: 100%;
       padding: clamp(16px, 1.8vw, 28px);
-      border: 2px solid transparent;
+      border: 1px solid rgba(232,205,145,.78);
       border-radius: 26px;
       background:
-        linear-gradient(145deg, rgba(33,48,69,.98), rgba(12,24,39,.98)) padding-box,
-        conic-gradient(from var(--frame-angle), #9a7d4d, #f8e6b5, #9bb9d6, #fff4d5, #c99bb5, #f4d18c, #b9d8c2, #9a7d4d) border-box;
+        linear-gradient(145deg, rgba(255,248,233,.09), rgba(255,248,233,.025) 45%, rgba(7,15,27,.42)),
+        rgba(12,24,39,.88);
       box-shadow:
         0 22px 55px rgba(0,0,0,.32),
         inset 0 1px 0 rgba(255,255,255,.12),
-        0 0 0 5px rgba(232,205,145,.055),
-        0 0 28px rgba(232,205,145,.16);
+        0 0 0 5px rgba(232,205,145,.055);
       position: relative;
-      animation: frame-colours 14s linear infinite;
     }
-    @property --frame-angle {
-      syntax: "<angle>";
-      initial-value: 0deg;
-      inherits: false;
-    }
-    @keyframes frame-colours { to { --frame-angle: 360deg; } }
     .map-panel::before {
       content: "";
       position: absolute;
@@ -345,7 +299,7 @@
     @media (prefers-reduced-motion: reduce) {
       canvas { transition-duration: .01ms; }
       button { transition: none; }
-      .star, .stars, .side-firework, .wheel-wrap::before, .map-panel { animation: none; }
+      .star, .stars, .side-firework { animation: none; }
     }
   </style>
 </head>
@@ -356,13 +310,11 @@
     <span class="star s2">✧</span>
     <span class="star s3">✦</span>
     <span class="star s4">✧</span>
-    <span class="star s5">✦</span>
-    <span class="star s6">✧</span>
-    <span class="star s7">✦</span>
-    <span class="star s8">✧</span>
-    <span class="star s9">✦</span>
+    <div class="side-firework left"></div>
+    <div class="side-firework right"></div>
+    <div class="side-firework low-left"></div>
+    <div class="side-firework low-right"></div>
   </div>
-  <div id="firework-layer" aria-hidden="true"></div>
 
   <main class="game-layout">
     <section class="wheel-panel" aria-label="Trekkingrad">
@@ -423,76 +375,6 @@
 
       const resultText = document.getElementById("resultText");
 
-      // Vuurwerk verschijnt één voor één op vrije plekken rond de rad- en dorpskaders.
-      const fireworkLayer = document.getElementById("firework-layer");
-      const fireworkColours = ["#e8c982", "#a9c9ed", "#dcaec5", "#b9d8c2", "#f4e5c1"];
-      const activeBursts = [];
-
-      function findFreeFireworkSpot(size) {
-        const wheel = document.querySelector(".wheel-wrap").getBoundingClientRect();
-        const village = document.querySelector(".map-panel").getBoundingClientRect();
-        const width = window.innerWidth;
-        const height = window.innerHeight;
-        const radius = size * .68 + 12;
-
-        for (let attempt = 0; attempt < 180; attempt++) {
-          const x = radius + Math.random() * Math.max(1, width - radius * 2);
-          const y = radius + Math.random() * Math.max(1, height - radius * 2);
-          const clearOf = rect =>
-            x + radius < rect.left || x - radius > rect.right ||
-            y + radius < rect.top || y - radius > rect.bottom;
-          if (!clearOf(wheel) || !clearOf(village)) continue;
-
-          const overlapsFirework = activeBursts.some(point =>
-            Math.hypot(x - point.x, y - point.y) < radius + point.radius + 22
-          );
-          if (!overlapsFirework) return { x, y, radius };
-        }
-        return null;
-      }
-
-      function launchOneFirework() {
-        const size = 58 + Math.random() * 38;
-        const point = findFreeFireworkSpot(size);
-        if (point) {
-          const burst = document.createElement("span");
-          burst.className = "firework-burst";
-          burst.style.setProperty("--burst-x", point.x + "px");
-          burst.style.setProperty("--burst-y", point.y + "px");
-          burst.style.setProperty("--burst-size", size + "px");
-          burst.style.setProperty("--burst-colour", fireworkColours[Math.floor(Math.random() * fireworkColours.length)]);
-          burst.style.setProperty("--burst-turn", (Math.random() * 50 - 25) + "deg");
-          fireworkLayer.appendChild(burst);
-          activeBursts.push(point);
-          window.setTimeout(() => {
-            burst.remove();
-            const index = activeBursts.indexOf(point);
-            if (index !== -1) activeBursts.splice(index, 1);
-          }, 2050);
-        }
-      }
-
-      function launchFireworkSalvo() {
-        const count = 2 + Math.floor(Math.random() * 4);
-        let launched = 0;
-        function launchNext() {
-          launchOneFirework();
-          launched++;
-          if (launched < count) {
-            window.setTimeout(launchNext, 500 + Math.random() * 950);
-          } else {
-            window.setTimeout(launchFireworkSalvo, 1800 + Math.random() * 2800);
-          }
-        }
-        launchNext();
-      }
-
-      window.setTimeout(launchFireworkSalvo, 700);
-      window.setTimeout(launchFireworkSalvo, 2600 + Math.random() * 2600);
-      }
-
-      window.setTimeout(launchFireworkSalvo, 700);
-
       const slice = Math.PI * 2 / total;
       const colours = [
         "#314967", "#a77d49", "#405b70", "#9c6e70",
@@ -511,14 +393,6 @@
       }
       let rotation = 0;
       let spinning = false;
-
-      function softenColour(hex) {
-        const value = parseInt(hex.slice(1), 16);
-        const base = [20, 32, 51];
-        const source = [(value >> 16) & 255, (value >> 8) & 255, value & 255];
-        const mixed = source.map((channel, index) => Math.round(base[index] * 0.48 + channel * 0.52));
-        return "rgb(" + mixed.join(", ") + ")";
-      }
 
       function drawWheel() {
         const size = canvas.width;
@@ -541,13 +415,10 @@
           ctx.moveTo(center, center);
           ctx.arc(center, center, radius - 7, start, end);
           ctx.closePath();
-          const originalColour = colours[i % colours.length];
-          // Gedraaide vakken mengen we met de nachtblauwe achtergrond.
-          // Zo blijft de oorspronkelijke kleur herkenbaar en krijgt niets een gouden waas.
-          ctx.fillStyle = active ? originalColour : softenColour(originalColour);
+          ctx.fillStyle = active ? colours[i % colours.length] : "#202a38";
           ctx.fill();
           ctx.lineWidth = 3;
-          ctx.strokeStyle = active ? "rgba(255, 239, 204, .8)" : "rgba(255, 239, 204, .24)";
+          ctx.strokeStyle = "rgba(255, 239, 204, .8)";
           ctx.stroke();
 
           if (active) {
