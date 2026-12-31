@@ -61,6 +61,7 @@
     <div class="frame" aria-hidden="true"><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span></div>
     <h1>Welkom!</h1>
     <div class="rule"></div>
+    <div class="clock" id="clock" aria-label="Huidige tijd">00:00:00<span class="clock-label">Belgische tijd</span></div>
     <div class="message">
       <p>Vandaag spelen we een <strong>Kahoot van 100 vragen!</strong></p>
       <p>Als een vraag dubbele punten oplevert, dan is dat een pakjesvraag. Degene die op die vraag het meeste punten verzamelde mag een pakje kiezen.</p>
@@ -70,5 +71,21 @@
     </div>
     <div class="stars-bottom" aria-hidden="true">✦　✧　✦</div>
   </main>
+  <script>
+    const clock = document.getElementById("clock");
+    function updateClock() {
+      const now = new Date();
+      const time = new Intl.DateTimeFormat("nl-BE", {
+        timeZone: "Europe/Brussels",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).format(now);
+      clock.firstChild.textContent = time;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
 </body>
 </html>
