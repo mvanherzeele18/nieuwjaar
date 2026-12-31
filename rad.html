@@ -16,14 +16,12 @@
     body {
       min-height: 100svh;
       margin: 0;
-      height: 100svh;
+      min-height: 100svh;
       overflow: hidden;
-      padding: max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom));
+      padding: 18px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
       background:
         radial-gradient(ellipse at 50% 30%, rgba(73, 91, 119, .34), transparent 55%),
         linear-gradient(155deg, #1b2a40, #101b2c 72%, #0b1421);
@@ -102,7 +100,33 @@
     @keyframes star-glimmer { from { opacity: .42; } to { opacity: .9; } }
     @keyframes twinkle { from { opacity: .25; transform: scale(.7) rotate(0); } to { opacity: 1; transform: scale(1.2) rotate(35deg); } }
 
+    .game-layout {
+      position: relative;
+      z-index: 1;
+      width: min(98vw, 1580px);
+      height: min(92vh, 900px);
+      display: grid;
+      grid-template-columns: minmax(360px, .72fr) minmax(600px, 1.28fr);
+      align-items: center;
+      gap: clamp(18px, 3vw, 48px);
+    }
+    .wheel-panel { display: flex; flex-direction: column; align-items: center; gap: 18px; }
     .wheel-wrap, .result { position: relative; z-index: 1; }
+    .map-panel { width: 100%; filter: drop-shadow(0 10px 24px rgba(0,0,0,.24)); }
+    .village-map { display: block; width: 100%; height: auto; overflow: visible; }
+    .plot { stroke: rgba(255,244,218,.95); stroke-width: 4; stroke-linejoin: round; transition: fill .55s ease, filter .55s ease, opacity .55s ease; }
+    .plot.house { fill: #a92f3d; }
+    .plot.tree { fill: #287c4d; }
+    .plot.taken { fill: #d6a83f; filter: drop-shadow(0 0 12px rgba(255,208,92,.75)); }
+    .plot-number { fill: #fff8e9; font: bold 34px Arial, sans-serif; text-anchor: middle; dominant-baseline: middle; pointer-events: none; transition: opacity .25s ease; }
+    .place.taken .plot-number { opacity: 0; }
+    .place { cursor: default; }
+    @media (max-width: 1000px) {
+      body { overflow: auto; padding: 14px; }
+      .game-layout { width: min(96vw, 720px); height: auto; grid-template-columns: 1fr; gap: 20px; }
+      .wheel-wrap { width: min(72vw, 480px); }
+      .map-panel { max-width: 100%; }
+    }
     button {
       border: 1px solid rgba(232, 205, 145, .65);
       border-radius: 999px;
@@ -210,9 +234,10 @@
       text-transform: uppercase;
     }
     #spin:hover:not(:disabled) { background: linear-gradient(135deg, #f4dfb0, #c49a5e); }
-    @media (max-height: 680px) and (min-width: 500px) {
-      .wheel-wrap { width: min(65vh, 480px); }
-      .subtitle { margin-bottom: 10px; }
+    @media (max-height: 760px) and (min-width: 1001px) {
+      .wheel-wrap { width: min(38vw, 64vh, 510px); }
+      .game-layout { height: 96vh; }
+      .wheel-panel { gap: 8px; }
     }
     @media (prefers-reduced-motion: reduce) {
       canvas { transition-duration: .01ms; }
@@ -234,15 +259,46 @@
     <div class="side-firework low-right"></div>
   </div>
 
-  <div class="wheel-wrap">
-    <div class="pointer" aria-hidden="true"></div>
-    <canvas id="wheel" width="900" height="900" aria-label="Rad met nummers 1 tot en met 24"></canvas>
-    <div class="hub" aria-hidden="true"></div>
-  </div>
-
-  <div class="result" aria-live="polite">
-    <div id="resultText">Klaar om te draaien?</div>
-  </div>
+  <main class="game-layout">
+    <section class="wheel-panel" aria-label="Trekkingrad">
+      <div class="wheel-wrap">
+        <div class="pointer" aria-hidden="true"></div>
+        <canvas id="wheel" width="900" height="900" aria-label="Rad met nummers 1 tot en met 24"></canvas>
+        <div class="hub" aria-hidden="true"></div>
+      </div>
+      <div class="result" aria-live="polite">
+        <div id="resultText">Tik op het rad om te draaien</div>
+      </div>
+    </section>
+    <section class="map-panel" aria-label="Plattegrond van het dorp">
+      <svg class="village-map" viewBox="0 0 1680 960" role="img" aria-label="Plattegrond met 22 rode huisjes en 2 groene bomen">
+        <g class="place" data-number="9"><polygon class="plot house" points="40,95 283,31 315,152 72,216"/><text class="plot-number" x="178" y="126">9</text></g>
+        <g class="place" data-number="12"><rect class="plot house" x="455" y="42" width="154" height="154"/><text class="plot-number" x="532" y="119">12</text></g>
+        <g class="place" data-number="20"><rect class="plot house" x="609" y="42" width="154" height="154"/><text class="plot-number" x="686" y="119">20</text></g>
+        <g class="place" data-number="5"><rect class="plot house" x="763" y="42" width="154" height="154"/><text class="plot-number" x="840" y="119">5</text></g>
+        <g class="place" data-number="24"><rect class="plot house" x="917" y="42" width="154" height="154"/><text class="plot-number" x="994" y="119">24</text></g>
+        <g class="place" data-number="16"><rect class="plot house" x="1071" y="42" width="153" height="154"/><text class="plot-number" x="1147" y="119">16</text></g>
+        <g class="place" data-number="7"><polygon class="plot tree" points="1348,50 1456,22 1535,102 1507,208 1400,237 1321,157"/><text class="plot-number" x="1428" y="130">7</text></g>
+        <g class="place" data-number="4"><rect class="plot house" x="40" y="260" width="154" height="153"/><text class="plot-number" x="117" y="337">4</text></g>
+        <g class="place" data-number="19"><rect class="plot house" x="1476" y="247" width="167" height="237"/><text class="plot-number" x="1559" y="366">19</text></g>
+        <g class="place" data-number="11"><rect class="plot house" x="50" y="458" width="111" height="111"/><text class="plot-number" x="105" y="514">11</text></g>
+        <g class="place" data-number="17"><rect class="plot house" x="488" y="406" width="83" height="182"/><text class="plot-number" x="529" y="497">17</text></g>
+        <g class="place" data-number="2"><rect class="plot house" x="621" y="429" width="139" height="97"/><text class="plot-number" x="690" y="478">2</text></g>
+        <g class="place" data-number="6"><rect class="plot house" x="805" y="429" width="111" height="97"/><text class="plot-number" x="860" y="478">6</text></g>
+        <g class="place" data-number="18"><rect class="plot house" x="915" y="429" width="111" height="111"/><text class="plot-number" x="970" y="484">18</text></g>
+        <g class="place" data-number="22"><rect class="plot house" x="1071" y="418" width="125" height="124"/><text class="plot-number" x="1133" y="480">22</text></g>
+        <g class="place" data-number="21"><rect class="plot house" x="1504" y="484" width="83" height="182"/><text class="plot-number" x="1545" y="575">21</text></g>
+        <g class="place" data-number="3"><rect class="plot house" x="40" y="605" width="97" height="112"/><text class="plot-number" x="88" y="661">3</text></g>
+        <g class="place" data-number="13"><rect class="plot house" x="40" y="718" width="139" height="138"/><text class="plot-number" x="109" y="787">13</text></g>
+        <g class="place" data-number="10"><rect class="plot house" x="485" y="619" width="111" height="112"/><text class="plot-number" x="540" y="675">10</text></g>
+        <g class="place" data-number="1"><rect class="plot house" x="471" y="731" width="126" height="126"/><text class="plot-number" x="534" y="794">1</text></g>
+        <g class="place" data-number="23"><polygon class="plot tree" points="789,639 890,639 941,725 890,811 789,811 739,725"/><text class="plot-number" x="840" y="725">23</text></g>
+        <g class="place" data-number="14"><rect class="plot house" x="1075" y="592" width="140" height="139"/><text class="plot-number" x="1145" y="661">14</text></g>
+        <g class="place" data-number="15"><rect class="plot house" x="1090" y="731" width="126" height="126"/><text class="plot-number" x="1153" y="794">15</text></g>
+        <g class="place" data-number="8"><rect class="plot house" x="1476" y="731" width="125" height="126"/><text class="plot-number" x="1538" y="794">8</text></g>
+      </svg>
+    </section>
+  </main>
 
 
 
@@ -260,6 +316,16 @@
         "#344d5c", "#a88956", "#3b526e", "#8d687b"
       ];
       let remaining = Array.from({ length: total }, (_, i) => i + 1);
+      const used = new Set();
+
+      function updateMap() {
+        document.querySelectorAll(".place").forEach(place => {
+          const number = Number(place.dataset.number);
+          const taken = used.has(number);
+          place.classList.toggle("taken", taken);
+          place.setAttribute("aria-label", taken ? "Nummer " + number + " genomen" : "Nummer " + number);
+        });
+      }
       let rotation = 0;
       let spinning = false;
 
@@ -338,6 +404,8 @@
 
         window.setTimeout(() => {
           remaining = remaining.filter(number => number !== chosen);
+          used.add(chosen);
+          updateMap();
           drawWheel();
           spinning = false;
           resultText.textContent = "Nummer " + chosen + "!";
@@ -356,6 +424,7 @@
       canvas.setAttribute("role", "button");
       canvas.setAttribute("aria-label", "Tik om het rad te draaien");
       drawWheel();
+      updateMap();
       updateStatus();
     })();
   </script>
