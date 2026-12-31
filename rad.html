@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#142033">
+  <title>Het nieuwjaarsrad</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --gold: #e8cd91;
+      --cream: #fff8e9;
+      --navy: #142033;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100svh;
+      margin: 0;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background:
+        radial-gradient(ellipse at 50% 30%, rgba(73, 91, 119, .34), transparent 55%),
+        linear-gradient(155deg, #1b2a40, #101b2c 72%, #0b1421);
+      color: var(--cream);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    .topbar {
+      width: min(100%, 720px);
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      margin: 2px 0 16px;
+    }
+    button {
+      border: 1px solid rgba(232, 205, 145, .65);
+      border-radius: 999px;
+      padding: 11px 16px;
+      background: rgba(232, 205, 145, .1);
+      color: var(--cream);
+      font: 600 .88rem/1 Arial, sans-serif;
+      cursor: pointer;
+      transition: background .2s ease, transform .2s ease, opacity .2s ease;
+    }
+    button:hover:not(:disabled) { background: rgba(232, 205, 145, .2); transform: translateY(-1px); }
+    button:disabled { opacity: .42; cursor: not-allowed; }
+    h1 {
+      margin: 4px 0 8px;
+      color: var(--gold);
+      font-size: clamp(2rem, 8vw, 3rem);
+      font-weight: 400;
+      text-align: center;
+    }
+    .subtitle {
+      margin: 0 0 22px;
+      color: #d7d4ce;
+      font: .85rem/1.5 Arial, sans-serif;
+      text-align: center;
+      letter-spacing: .04em;
+    }
+    .wheel-wrap {
+      position: relative;
+      width: min( min(88vw, 570px), calc(100svh - 260px));
+      min-width: 260px;
+      aspect-ratio: 1;
+      margin: 4px auto 20px;
+      filter: drop-shadow(0 15px 28px rgba(0,0,0,.35));
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      transform: rotate(0deg);
+      transition: transform 5.2s cubic-bezier(.12,.72,.08,1);
+    }
+    .pointer {
+      position: absolute;
+      z-index: 2;
+      top: -9px;
+      left: 50%;
+      width: 0;
+      height: 0;
+      transform: translateX(-50%);
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 29px solid #fff0c8;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,.5));
+    }
+    .hub {
+      position: absolute;
+      z-index: 1;
+      left: 50%;
+      top: 50%;
+      width: 13%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 4px solid #f4dfb0;
+      background: radial-gradient(circle at 35% 30%, #fff4d5, #b58b4f 58%, #76552e);
+      box-shadow: 0 2px 9px rgba(0,0,0,.5), 0 0 0 4px rgba(15,26,42,.75);
+      pointer-events: none;
+    }
+    .result {
+      min-height: 76px;
+      text-align: center;
+      display: grid;
+      justify-items: center;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    #resultText {
+      color: var(--gold);
+      font-size: clamp(1.45rem, 6vw, 2rem);
+      line-height: 1.2;
+    }
+    #status {
+      color: #d7d4ce;
+      font: .82rem/1.4 Arial, sans-serif;
+    }
+    .actions { display: flex; justify-content: center; }
+    #spin {
+      min-width: 170px;
+      padding: 15px 28px;
+      background: linear-gradient(135deg, #e8cd91, #b38a50);
+      color: #182337;
+      border: 0;
+      box-shadow: 0 6px 20px rgba(0,0,0,.25);
+      font-size: .95rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    #spin:hover:not(:disabled) { background: linear-gradient(135deg, #f4dfb0, #c49a5e); }
+    @media (max-height: 680px) and (min-width: 500px) {
+      .wheel-wrap { width: min(65vh, 480px); }
+      .subtitle { margin-bottom: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      canvas { transition-duration: .01ms; }
+      button { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <button id="reset" type="button">↻ Alle nummers opnieuw</button>
+  </div>
+
+  <h1>Het nieuwjaarsrad</h1>
+  <p class="subtitle">Draai aan het rad en ontdek welk nummer aan de beurt is.</p>
+
+  <div class="wheel-wrap">
+    <div class="pointer" aria-hidden="true"></div>
+    <canvas id="wheel" width="900" height="900" aria-label="Rad met nummers 1 tot en met 24"></canvas>
+    <div class="hub" aria-hidden="true"></div>
+  </div>
+
+  <div class="result" aria-live="polite">
+    <div id="resultText">Klaar om te draaien?</div>
+    <div id="status">24 nummers beschikbaar</div>
+  </div>
+
+  <div class="actions">
+    <button id="spin" type="button">Draai het rad</button>
+  </div>
+
+  <script>
+    (() => {
+      const total = 24;
+      const canvas = document.getElementById("wheel");
+      const ctx = canvas.getContext("2d");
+      const spinButton = document.getElementById("spin");
+      const resetButton = document.getElementById("reset");
+      const resultText = document.getElementById("resultText");
+      const status = document.getElementById("status");
+      const slice = Math.PI * 2 / total;
+      const colours = [
+        "#314967", "#a77d49", "#405b70", "#9c6e70",
+        "#344d5c", "#a88956", "#3b526e", "#8d687b"
+      ];
+      let remaining = Array.from({ length: total }, (_, i) => i + 1);
+      let rotation = 0;
+      let spinning = false;
+
+      function drawWheel() {
+        const size = canvas.width;
+        const center = size / 2;
+        const radius = size / 2 - 12;
+        ctx.clearRect(0, 0, size, size);
+
+        // Gouden buitenring.
+        ctx.beginPath();
+        ctx.arc(center, center, radius + 3, 0, Math.PI * 2);
+        ctx.fillStyle = "#e8cd91";
+        ctx.fill();
+
+        for (let i = 0; i < total; i++) {
+          const start = -Math.PI / 2 - slice / 2 + i * slice;
+          const end = start + slice;
+          const active = remaining.includes(i + 1);
+
+          ctx.beginPath();
+          ctx.moveTo(center, center);
+          ctx.arc(center, center, radius - 7, start, end);
+          ctx.closePath();
+          ctx.fillStyle = active ? colours[i % colours.length] : "#202a38";
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "rgba(255, 239, 204, .8)";
+          ctx.stroke();
+
+          if (active) {
+            const middle = start + slice / 2;
+            const labelRadius = radius * .77;
+            const x = center + Math.cos(middle) * labelRadius;
+            const y = center + Math.sin(middle) * labelRadius;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(middle + Math.PI / 2);
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "#fff8e9";
+            ctx.shadowColor = "rgba(0,0,0,.4)";
+            ctx.shadowBlur = 5;
+            ctx.font = "bold 37px Arial";
+            ctx.fillText(String(i + 1), 0, 0);
+            ctx.restore();
+          }
+        }
+
+        // Fijne decoratieve cirkel rond het midden.
+        ctx.beginPath();
+        ctx.arc(center, center, radius * .19, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255, 235, 190, .8)";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+      }
+
+      function updateStatus() {
+        status.textContent = remaining.length + (remaining.length === 1 ? " nummer beschikbaar" : " nummers beschikbaar");
+        spinButton.disabled = spinning || remaining.length === 0;
+        if (remaining.length === 0 && !spinning) {
+          resultText.textContent = "Alle nummers zijn gedraaid!";
+          spinButton.textContent = "Alles is op";
+        } else {
+          spinButton.textContent = spinning ? "Aan het draaien…" : "Draai het rad";
+        }
+      }
+
+      function spin() {
+        if (spinning || remaining.length === 0) return;
+        spinning = true;
+        updateStatus();
+
+        const chosen = remaining[Math.floor(Math.random() * remaining.length)];
+        const index = chosen - 1;
+        const currentMod = ((rotation % 360) + 360) % 360;
+        const targetMod = ((-index * (360 / total)) % 360 + 360) % 360;
+        const adjustment = (targetMod - currentMod + 360) % 360;
+        rotation += 360 * 6 + adjustment;
+        canvas.style.transform = "rotate(" + rotation + "deg)";
+
+        window.setTimeout(() => {
+          remaining = remaining.filter(number => number !== chosen);
+          drawWheel();
+          spinning = false;
+          resultText.textContent = "Nummer " + chosen + "!";
+          updateStatus();
+        }, 5350);
+      }
+
+      function reset() {
+        if (spinning) return;
+        remaining = Array.from({ length: total }, (_, i) => i + 1);
+        resultText.textContent = "Klaar om te draaien?";
+        drawWheel();
+        updateStatus();
+      }
+
+      spinButton.addEventListener("click", spin);
+      resetButton.addEventListener("click", reset);
+      drawWheel();
+      updateStatus();
+    })();
+  </script>
+</body>
+</html>
