@@ -418,6 +418,15 @@
       let rotation = 0;
       let spinning = false;
 
+      function hexToRgba(hex, alpha) {
+        const value = hex.replace("#", "");
+        const number = parseInt(value, 16);
+        const red = (number >> 16) & 255;
+        const green = (number >> 8) & 255;
+        const blue = number & 255;
+        return "rgba(" + red + ", " + green + ", " + blue + ", " + alpha + ")";
+      }
+
       function drawWheel() {
         const size = canvas.width;
         const center = size / 2;
@@ -439,12 +448,11 @@
           ctx.moveTo(center, center);
           ctx.arc(center, center, radius - 7, start, end);
           ctx.closePath();
-          ctx.fillStyle = colours[i % colours.length];
-          ctx.globalAlpha = active ? 1 : 0.28;
+          const originalColour = colours[i % colours.length];
+          ctx.fillStyle = active ? originalColour : hexToRgba(originalColour, 0.22);
           ctx.fill();
-          ctx.globalAlpha = 1;
           ctx.lineWidth = 3;
-          ctx.strokeStyle = "rgba(255, 239, 204, .8)";
+          ctx.strokeStyle = active ? "rgba(255, 239, 204, .8)" : "rgba(255, 239, 204, .24)";
           ctx.stroke();
 
           if (active) {
