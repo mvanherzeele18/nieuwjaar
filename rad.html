@@ -418,13 +418,12 @@
       let rotation = 0;
       let spinning = false;
 
-      function hexToRgba(hex, alpha) {
-        const value = hex.replace("#", "");
-        const number = parseInt(value, 16);
-        const red = (number >> 16) & 255;
-        const green = (number >> 8) & 255;
-        const blue = number & 255;
-        return "rgba(" + red + ", " + green + ", " + blue + ", " + alpha + ")";
+      function softenColour(hex) {
+        const value = parseInt(hex.slice(1), 16);
+        const base = [20, 32, 51];
+        const source = [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+        const mixed = source.map((channel, index) => Math.round(base[index] * 0.48 + channel * 0.52));
+        return "rgb(" + mixed.join(", ") + ")";
       }
 
       function drawWheel() {
@@ -449,7 +448,9 @@
           ctx.arc(center, center, radius - 7, start, end);
           ctx.closePath();
           const originalColour = colours[i % colours.length];
-          ctx.fillStyle = active ? originalColour : hexToRgba(originalColour, 0.22);
+          // Gedraaide vakken mengen we met de nachtblauwe achtergrond.
+          // Zo blijft de oorspronkelijke kleur herkenbaar en krijgt niets een gouden waas.
+          ctx.fillStyle = active ? originalColour : softenColour(originalColour);
           ctx.fill();
           ctx.lineWidth = 3;
           ctx.strokeStyle = active ? "rgba(255, 239, 204, .8)" : "rgba(255, 239, 204, .24)";
