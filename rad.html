@@ -113,21 +113,45 @@
     }
     .wheel-panel { min-width: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; }
     .wheel-wrap, .result { position: relative; z-index: 1; }
+    .wheel-wrap { isolation: isolate; }
+    .wheel-wrap::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: -10px;
+      border: 2px solid transparent;
+      border-radius: 50%;
+      background:
+        linear-gradient(#142033, #142033) padding-box,
+        conic-gradient(from var(--frame-angle, 0deg), #9a7d4d, #f8e6b5, #9bb9d6, #fff4d5, #c99bb5, #f4d18c, #b9d8c2, #9a7d4d) border-box;
+      box-shadow: 0 0 0 5px rgba(232,205,145,.07), 0 0 30px rgba(232,205,145,.2);
+      animation: frame-colours 14s linear infinite;
+      pointer-events: none;
+    }
     .map-panel {
+      --frame-angle: 0deg;
       min-width: 0;
       width: 100%;
       padding: clamp(16px, 1.8vw, 28px);
-      border: 1px solid rgba(232,205,145,.78);
+      border: 2px solid transparent;
       border-radius: 26px;
       background:
-        linear-gradient(145deg, rgba(255,248,233,.09), rgba(255,248,233,.025) 45%, rgba(7,15,27,.42)),
-        rgba(12,24,39,.88);
+        linear-gradient(145deg, rgba(33,48,69,.98), rgba(12,24,39,.98)) padding-box,
+        conic-gradient(from var(--frame-angle), #9a7d4d, #f8e6b5, #9bb9d6, #fff4d5, #c99bb5, #f4d18c, #b9d8c2, #9a7d4d) border-box;
       box-shadow:
         0 22px 55px rgba(0,0,0,.32),
         inset 0 1px 0 rgba(255,255,255,.12),
-        0 0 0 5px rgba(232,205,145,.055);
+        0 0 0 5px rgba(232,205,145,.055),
+        0 0 28px rgba(232,205,145,.16);
       position: relative;
+      animation: frame-colours 14s linear infinite;
     }
+    @property --frame-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+    @keyframes frame-colours { to { --frame-angle: 360deg; } }
     .map-panel::before {
       content: "";
       position: absolute;
@@ -299,7 +323,7 @@
     @media (prefers-reduced-motion: reduce) {
       canvas { transition-duration: .01ms; }
       button { transition: none; }
-      .star, .stars, .side-firework { animation: none; }
+      .star, .stars, .side-firework, .wheel-wrap::before, .map-panel { animation: none; }
     }
   </style>
 </head>
@@ -415,8 +439,10 @@
           ctx.moveTo(center, center);
           ctx.arc(center, center, radius - 7, start, end);
           ctx.closePath();
-          ctx.fillStyle = active ? colours[i % colours.length] : "#202a38";
+          ctx.fillStyle = colours[i % colours.length];
+          ctx.globalAlpha = active ? 1 : 0.28;
           ctx.fill();
+          ctx.globalAlpha = 1;
           ctx.lineWidth = 3;
           ctx.strokeStyle = "rgba(255, 239, 204, .8)";
           ctx.stroke();
